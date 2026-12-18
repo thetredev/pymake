@@ -1,0 +1,120 @@
+[project]
+name = "pymake"
+version = "0.1.0"
+description = "Python build system for C/C++ projects"
+readme = "README.md"
+authors = [
+    { name = "Timo Reichl", email = "thetredev@gmail.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+pymake = "pymake:main"
+
+[build-system]
+# versioning.py imports setuptools_scm itself (hatch-vcs is not used: no [tool.hatch.version]). Bounded, so a new
+# major of the build tools cannot change a build without a change here.
+requires = ["hatchling>=1.33.0,<2", "setuptools-scm>=10.3.4,<11"]
+build-backend = "hatchling.build"
+
+# The version comes from git: the last tag, plus `rc1` for commits after it (see versioning.py).
+[tool.hatch.metadata.hooks.custom]
+path = "versioning.py"
+
+# Be explicit about the packages to include in the wheel distribution.
+[tool.hatch.build.targets.wheel]
+packages = ["src/pymake.py"]
+
+# The source distribution lists what it ships. Without this, hatchling takes every file that git does not ignore:
+# untracked local files (.cache/, editor and agent settings) and the maintainer's working documents would be in it.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/pyproject.toml",
+    "/uv.lock",
+    "/versioning.py",
+    "/README.md",
+    #"/LICENSE",
+    #"/AGENTS.md",
+    "/src/pymake.py",
+    #"/tests",
+]
+
+[dependency-groups]
+dev = [
+    "hatchling>=1.33.0",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.17.6",
+    "setuptools-scm>=10.3.4",
+    "ty==1.2.0",  # young: pinned, a new version can add diagnostics
+]
+docs = [
+    "mkdocstrings[python]>=0.26.1",
+    "zensical>=0.0.34",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov --cov-report=term-missing --cov-report=html:coverage --junitxml=coverage/junit.xml --cov-report=xml:coverage/cobertura.xml"
+
+[tool.coverage.run]
+source = ["pymake"]
+branch = true
+# The default `.coverage` (git-ignored); not inside the HTML directory, which CI publishes.
+data_file = ".coverage"
+
+[tool.coverage.report]
+show_missing = true
+# The suite is at 100 %; the gate is close to it, so a drop is noticed (AGENTS.md: 80 % is the floor).
+fail_under = 98
+
+[tool.coverage.html]
+directory = "coverage"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.format]
+# defaults: double quotes, spaces, magic trailing comma
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "S", "T20", "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
+ignore = [
+    "PLR0911",  # too many return statements: early returns are the house style
+    "PLR0912",  # too many branches
+    "PLR0913",  # too many arguments: keyword-only options are the house style
+    "PLR0915",  # too many statements
+    "PLR0917",  # too many positional arguments
+    "PLR2004",  # magic value comparison: status codes and exit codes read better inline
+    "S603",     # subprocess without shell: every call passes an argv list, never a shell string
+    "S608",     # "SQL injection": there is no SQL; it flags step descriptions such as "remove X from IP set"
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/*" = ["T20", "S101"]
+"examples/**/*" = ["T20", "S101"]
+"tests/**" = [
+    "D1",  # tests need no docstrings
+    "S101",  # assert is how pytest checks
+    "S105",  # fake passwords and tokens
+    "S106",
+    "S108",  # /tmp paths as data, never opened
+    "S104",  # 0.0.0.0 as an address to classify, never bound
+    "S607",  # `sh` and `flock` from PATH, to run the node's scripts locally
+    "RUF012",  # class-level state of fakes, reset by fixtures
+    "PLC0415",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pymake"]
+
+[tool.ty.environment]
+python = ".uv/venv"
+
+[tool.ty.src]
+include = [
+    "src/pymake.py",
+    #"tests"
+]

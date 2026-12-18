@@ -1,0 +1,33 @@
+{
+    "name": "pymake",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "build",
+    "containerEnv": {
+        "EDITOR": "vim",
+        "GIT_EDITOR": "vim",
+        "VIRTUAL_ENV": "/workspaces/pymake/.uv/venv",
+        "UV_PROJECT_ENVIRONMENT": "/workspaces/pymake/.uv/venv",
+        "UV_LINK_MODE": "copy",
+        "UV_PYTHON_INSTALL_DIR": "/workspaces/pymake/.uv/python",
+        "UV_TOOL_DIR": "/workspaces/pymake/.uv/tools",
+        "UV_TOOL_BIN_DIR": "/workspaces/pymake/.uv/tools-bin"
+    },
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "python.defaultInterpreterPath": "/workspaces/pymake/.uv/venv/bin/python",
+                "python-envs.alwaysUseUv": true
+            },
+            "extensions": [
+                "ms-vscode.cpptools-extension-pack",
+                "ms-python.python",
+                "charliermarsh.ruff",
+                "astral-sh.ty",
+                "tamasfe.even-better-toml"
+            ]
+        }
+    },
+    "postAttachCommand": "uv sync"
+}

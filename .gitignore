@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+.uv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage/
+dist/
+*.egg-info/
+
+# Don't touch my personal stuff
+/testing
+/OUTLINE.md
+
+# Generated website (docs/generated keeps only its placeholder)
+#/docs/generated/*
+#!/docs/generated/.gitkeep
+#/docs/src/stylesheets/version.css
+
+# GitLab pages
+#/public
